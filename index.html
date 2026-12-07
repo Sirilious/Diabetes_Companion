@@ -37,7 +37,7 @@ header.top h1{font-size:1.12rem;font-weight:700;margin:0;letter-spacing:-0.01em}
 header.top p{font-size:0.8rem;color:var(--muted);margin:1px 0 0}
 
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-.nav-inner{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.nav-inner{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .nav button{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font:600 0.82rem/1.2 var(--font);padding:8px 6px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 .nav button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--line)}
 
@@ -133,6 +133,13 @@ table.grid-tbl td.hit{background:var(--accent);color:var(--accent-ink);font-weig
 table.grid-tbl td.hitrow{background:var(--accent-soft)}
 .small{font-size:0.82rem;color:var(--muted)}
 .hidden{display:none}
+.set-row{display:grid;grid-template-columns:1fr 7.5rem;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.set-row:last-of-type{border-bottom:none}
+.set-row label{font-weight:600;font-size:0.9rem}
+.set-row small{display:block;font-weight:400;color:var(--muted);font-size:0.78rem;margin-top:2px}
+.set-row input{width:100%;font:700 1.15rem/1.2 var(--font);padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);text-align:right}
+.set-row input.changed{border-color:var(--warn)}
+.set-row input.bad{border-color:var(--danger)}
 </style>
 </head>
 <body>
@@ -155,18 +162,12 @@ table.grid-tbl td.hitrow{background:var(--accent-soft)}
     <section id="tab-calc" class="panel active" aria-label="Dose Calculator">
       <div class="card">
         <div class="param-strip nums">
-          <span>ICR: <strong>1 U / 7.3 g</strong></span>
-          <span>ISF: <strong id="isfChip">1 U / 1.9 mmol/L</strong></span>
-          <span>Target: <strong>6.0 mmol/L</strong></span>
+          <span>Carb ratio: <strong>1 U / <span class="v-icr">7.3</span> g</strong></span>
+          <span>Correction: <strong>1 U / <span class="v-isf">1.9</span> mmol/L</strong></span>
+          <span>Target: <strong><span class="v-target">6.0</span> mmol/L</strong></span>
         </div>
-        <div class="isf-row">
-          <span>Sensitivity ratio:</span>
-          <div class="seg" role="group" aria-label="Sensitivity ratio mode">
-            <button type="button" id="isfPlan">Plan (1.9)</button>
-            <button type="button" id="isfCustom">Custom: <input id="isfVal" class="nums" type="number" inputmode="decimal" step="0.1" min="1" max="5" value="1.9" aria-label="Custom sensitivity ratio"></button>
-          </div>
-        </div>
-        <div id="isfWarn" class="notice warn hidden">Using a custom sensitivity ratio rather than your backup plan (1 U per 1.9 mmol/L). Confirm changes with your diabetes team.</div>
+        <div id="customWarn" class="notice warn hidden"></div>
+        <p class="small" style="margin:8px 0 0">Change these in the <strong>Settings</strong> tab.</p>
       </div>
 
       <div class="card">
@@ -275,19 +276,19 @@ table.grid-tbl td.hitrow{background:var(--accent-soft)}
         <div class="hero-stat nums">
           <div class="stat-tile">
             <small>Daily basal (once daily)</small>
-            <strong>40 U</strong>
+            <strong><span class="v-basal">40</span> U</strong>
             <span>Optisulin (glargine, same insulin as Lantus) every 24 h</span>
           </div>
           <div class="stat-tile">
             <small>Target &amp; sensitivity</small>
-            <strong>6.0 mmol/L</strong>
-            <span>Correction: 1 U lowers BG by 1.9 mmol/L</span>
+            <strong><span class="v-target">6.0</span> mmol/L</strong>
+            <span>Correction: 1 U lowers BG by <span class="v-isf">1.9</span> mmol/L</span>
           </div>
         </div>
         <table class="kv nums">
-          <tr><th>Long-acting basal (once daily)</th><td><strong>40 units</strong> Optisulin (pump basal + 20%). Take first dose at time of pump failure; repeat at <strong>24-hour</strong> intervals. In Colombia glargine is sold as Lantus or Basaglar (same strength). Toujeo is a stronger concentration, so do not swap it in unit for unit without advice.</td></tr>
+          <tr><th>Long-acting basal (once daily)</th><td><strong><span class="v-basal">40</span> units</strong> Optisulin (pump basal + 20%). Take first dose at time of pump failure; repeat at <strong>24-hour</strong> intervals. In Colombia glargine is sold as Lantus or Basaglar (same strength). Toujeo is a stronger concentration, so do not swap it in unit for unit without advice.</td></tr>
           <tr><th>Resuming a pump</th><td>Wait <strong>12 or 24 hours</strong> after your last long-acting basal dose (Lantus / Levemir / Optisulin) before resuming pump delivery. Aim to resume in the <strong>morning</strong>.</td></tr>
-          <tr><th>Rapid-acting insulin</th><td>Novorapid / Humalog / Apidra / Fiasp. Sensitivity ratio: <strong>1 U per 1.9 mmol/L</strong> (target 6 mmol/L). Keep between-meal rapid doses at least <strong>3 hours</strong> apart.</td></tr>
+          <tr><th>Rapid-acting insulin</th><td>Novorapid / Humalog / Apidra / Fiasp. Carb ratio: <strong>1 U per <span class="v-icr">7.3</span> g</strong>. Correction: <strong>1 U per <span class="v-isf">1.9</span> mmol/L</strong> (target <span class="v-target">6.0</span> mmol/L). Keep between-meal rapid doses at least <strong>3 hours</strong> apart.</td></tr>
           <tr><th>Hypo &amp; snack rules</th><td>Treat hypoglycaemia if BG &lt; <strong>3.5 mmol/L</strong>. Limit unplanned snacks to <strong>10 g</strong> carb if not dosing at snack time.</td></tr>
         </table>
       </div>
@@ -310,6 +311,31 @@ table.grid-tbl td.hitrow{background:var(--accent-soft)}
         </ul>
       </div>
     </section>
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="panel" aria-label="Settings">
+      <div class="card">
+        <h2>Dosing settings</h2>
+        <p class="small" style="margin-top:0">Saved on this phone only and work offline. Your backup plan values are shown under each box.</p>
+        <div class="set-row nums"><label for="sIcr">Carb ratio<small>grams of carb covered by 1 U. Plan: 7.3</small></label><input id="sIcr" type="number" inputmode="decimal" step="0.1" min="3" max="30"></div>
+        <div class="set-row nums"><label for="sIsf">Correction factor<small>mmol/L that 1 U lowers BG. Plan: 1.9</small></label><input id="sIsf" type="number" inputmode="decimal" step="0.1" min="0.5" max="6"></div>
+        <div class="set-row nums"><label for="sTarget">Target BG<small>mmol/L. Plan: 6.0</small></label><input id="sTarget" type="number" inputmode="decimal" step="0.1" min="4" max="10"></div>
+        <div class="set-row nums"><label for="sBasal">Daily long acting basal<small>units, once daily. Plan: 40</small></label><input id="sBasal" type="number" inputmode="decimal" step="1" min="5" max="100"></div>
+        <div id="setMsg" class="notice hidden"></div>
+        <div class="actions">
+          <button type="button" class="btn" id="setSave">Save settings</button>
+          <button type="button" class="btn sec" id="setReset">Reset to backup plan</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>How the settings are used</h2>
+        <ul class="rules">
+          <li>Meal dose = carbs ÷ carb ratio, plus a correction when BG is 9 mmol/L or more: (BG row − target) ÷ correction factor. Rounded to the nearest 0.5 U, as on your grid.</li>
+          <li>Correction only doses (0 g carb) round down to 0.5 U, as on your grid.</li>
+          <li>The hypo threshold (3.5 mmol/L) and the 3 hour rule are fixed from your plan.</li>
+          <li>Confirm any change with your diabetes team where you can.</li>
+        </ul>
+      </div>
+    </section>
   </main>
 
   <nav class="nav" aria-label="Primary sections">
@@ -317,14 +343,16 @@ table.grid-tbl td.hitrow{background:var(--accent-soft)}
       <button type="button" data-tab="calc" aria-selected="true">Calculator</button>
       <button type="button" data-tab="carbs" aria-selected="false">Colombian Carbs</button>
       <button type="button" data-tab="backup" aria-selected="false">Backup &amp; Pump</button>
+      <button type="button" data-tab="settings" aria-selected="false">Settings</button>
     </div>
   </nav>
 </div>
 
 <script>
 (function(){
-const ICR=7.3, PLAN_ISF=1.9, TARGET=6;
-let ISF=1.9;
+const PLAN={icr:7.3,isf:1.9,target:6,basal:40};
+const LIMITS={icr:[3,30],isf:[0.5,6],target:[4,10],basal:[5,100]};
+let ICR=PLAN.icr, ISF=PLAN.isf, TARGET=PLAN.target, BASAL=PLAN.basal;
 const f05=x=>Math.floor(x*2+1e-9)/2;
 const r05=x=>Math.round(x*2)/2;
 const COLS=[10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100];
@@ -388,10 +416,10 @@ function calc(){
     dose=corrOnly(row);
     why = row===8
       ? "BG in the 4 to 8 mmol/L row with 0 g carb: no rapid insulin."
-      : `Correction only: (${row} − 6) ÷ ${ISF} = ${((row-TARGET)/ISF).toFixed(2)} U, rounded down to 0.5 U.`;
+      : `Correction only: (${row} − ${TARGET}) ÷ ${ISF} = ${corrExactFor(row).toFixed(2)} U, rounded down to 0.5 U.`;
   } else {
     const idx=COLS.indexOf(carb);
-    const corrExact=row===8?0:(row-TARGET)/ISF;
+    const corrExact=corrExactFor(row);
     dose=r05(carb/ICR+corrExact);
     if(idx>=0) col=idx;
     why=`${carb} g ÷ ${ICR} = ${(carb/ICR).toFixed(2)} U`+(row===8?"":` + correction ${corrExact.toFixed(2)} U`)+`, rounded to nearest 0.5 U.`;
@@ -420,9 +448,9 @@ function calc(){
   drawGrid(row,col);
 }
 
-function isPlan(){return Math.abs(ISF-PLAN_ISF)<1e-9;}
-function corrOnly(r){if(r===8) return 0; return f05((r-TARGET)/ISF);}
-function cellDose(r,i){return r05(COLS[i]/ICR+(r===8?0:(r-TARGET)/ISF));}
+function corrExactFor(r){return r===8?0:Math.max(0,(r-TARGET)/ISF);}
+function corrOnly(r){return f05(corrExactFor(r));}
+function cellDose(r,i){return r05(COLS[i]/ICR+corrExactFor(r));}
 function drawGrid(row,col){
   let h="<tr><th>BG</th><th>0</th>"+COLS.map(c=>`<th>${c}</th>`).join("")+"</tr>";
   for(const r of ROWS){
@@ -663,30 +691,62 @@ $("pclear").addEventListener("click",()=>{plate=[];renderPlate();});
 $("puse").addEventListener("click",()=>{$("carb").value=$("puse").dataset.g;calc();goCalc();});
 renderFoods();
 
-function setISF(v,save){
-  if(!(v>=1&&v<=5)) return;
-  ISF=v;
-  if(save) store.set("isf",v);
-  const p=isPlan();
-  $("isfPlan").classList.toggle("on",p);
-  $("isfCustom").classList.toggle("on",!p);
-  $("isfWarn").classList.toggle("hidden",p);
-  $("isfChip").textContent=`1 U / ${ISF} mmol/L`;
-  $("gridNote").textContent=p
-    ? "Backup plan settings (1 U / 7.3 g carb, 1 U / 1.9 mmol/L sensitivity above 8 mmol/L, target 6.0 mmol/L)."
-    : `Custom sensitivity ratio ${ISF} mmol/L (not your backup plan's 1.9 mmol/L).`;
+// Settings
+const SKEYS=["icr","isf","target","basal"];
+const SIDS={icr:"sIcr",isf:"sIsf",target:"sTarget",basal:"sBasal"};
+const same=(a,b)=>Math.abs(a-b)<1e-9;
+function loadSettings(){
+  const st=store.get("settings")||{};
+  const old=store.get("isf");
+  if(st.isf===undefined && typeof old==="number") st.isf=old;
+  const out={};
+  SKEYS.forEach(k=>{const v=+st[k];const[lo,hi]=LIMITS[k];out[k]=(v>=lo&&v<=hi)?v:PLAN[k];});
+  return out;
+}
+function applySettings(st){
+  ICR=st.icr; ISF=st.isf; TARGET=st.target; BASAL=st.basal;
+  const put=(cls,txt)=>document.querySelectorAll(cls).forEach(e=>e.textContent=txt);
+  put(".v-icr",String(ICR)); put(".v-isf",String(ISF)); put(".v-target",TARGET.toFixed(1)); put(".v-basal",String(BASAL));
+  const diffs=[];
+  if(!same(ICR,PLAN.icr)) diffs.push(`carb ratio ${ICR} (plan ${PLAN.icr})`);
+  if(!same(ISF,PLAN.isf)) diffs.push(`correction ${ISF} (plan ${PLAN.isf})`);
+  if(!same(TARGET,PLAN.target)) diffs.push(`target ${TARGET} (plan ${PLAN.target})`);
+  if(!same(BASAL,PLAN.basal)) diffs.push(`basal ${BASAL} U (plan ${PLAN.basal} U)`);
+  $("customWarn").classList.toggle("hidden",!diffs.length);
+  $("customWarn").textContent=diffs.length?`Custom settings in use: ${diffs.join(", ")}.`:"";
+  $("gridNote").textContent=diffs.length
+    ? `Grid uses your custom settings: 1 U / ${ICR} g carb, 1 U / ${ISF} mmol/L from 9 mmol/L, target ${TARGET.toFixed(1)} mmol/L.`
+    : `Backup plan settings: 1 U / ${ICR} g carb, 1 U / ${ISF} mmol/L from 9 mmol/L, target ${TARGET.toFixed(1)} mmol/L.`;
+  fillSettingsForm(st);
   calc();
 }
-$("isfPlan").addEventListener("click",()=>setISF(PLAN_ISF,true));
-$("isfCustom").addEventListener("click",e=>{if(e.target.id!=="isfVal") setISF(parseFloat($("isfVal").value),true);});
-$("isfVal").addEventListener("input",()=>{const v=parseFloat($("isfVal").value);if(v>=1&&v<=5) setISF(v,true);});
+function fillSettingsForm(st){
+  SKEYS.forEach(k=>{const el=$(SIDS[k]);el.value=st[k];el.classList.toggle("changed",!same(st[k],PLAN[k]));el.classList.remove("bad");});
+}
+function showSetMsg(cls,txt){const m=$("setMsg");m.className="notice "+cls;m.textContent=txt;}
+$("setSave").addEventListener("click",()=>{
+  const st={};let bad=[];
+  SKEYS.forEach(k=>{const el=$(SIDS[k]);const v=parseFloat(el.value);const[lo,hi]=LIMITS[k];
+    if(isNaN(v)||v<lo||v>hi){bad.push(k);el.classList.add("bad");} else {el.classList.remove("bad");st[k]=v;}});
+  if(bad.length){showSetMsg("danger","Not saved. Check the boxes outlined in red (carb ratio 3 to 30, correction 0.5 to 6, target 4 to 10, basal 5 to 100).");return;}
+  store.set("settings",st);
+  applySettings(st);
+  showSetMsg("ok","Saved. The calculator and grid now use these values.");
+});
+let resetArm=false;
+$("setReset").addEventListener("click",()=>{
+  if(!resetArm){resetArm=true;$("setReset").textContent="Tap again to reset";setTimeout(()=>{resetArm=false;$("setReset").textContent="Reset to backup plan";},3000);return;}
+  resetArm=false;$("setReset").textContent="Reset to backup plan";
+  store.set("settings",{...PLAN});
+  applySettings({...PLAN});
+  showSetMsg("ok","Reset to your backup plan values.");
+});
+SKEYS.forEach(k=>$(SIDS[k]).addEventListener("input",()=>{const v=parseFloat($(SIDS[k]).value);$(SIDS[k]).classList.toggle("changed",!isNaN(v)&&!same(v,PLAN[k]));$("setMsg").className="notice hidden";}));
 $("bg").addEventListener("input",calc);
 $("carb").addEventListener("input",calc);
 
 renderLog();
-const savedISF=store.get("isf");
-if(savedISF && savedISF!==PLAN_ISF) $("isfVal").value=savedISF;
-setISF(savedISF||PLAN_ISF,false);
+applySettings(loadSettings());
 setInterval(renderLog,60000);
 })();
 </script>
